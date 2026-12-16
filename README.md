@@ -94,6 +94,60 @@ Subgroup diagnostics are descriptive. The 44+ subgroup recalls **3 of 11** attri
 - Associations do not establish causation.
 - A real deployment would require time-based validation, calibration, drift monitoring, predefined fairness criteria, privacy/access controls, governance, consent, and human review.
 
+## Skills demonstrated and implementation evidence
+
+This matrix maps the project's skills to committed implementation files, tests, and generated artifacts. It deliberately distinguishes implemented techniques from tools that are merely dependencies or not used in the final workflow.
+
+| Skill / capability | Repository evidence | What is implemented |
+|---|---|---|
+| Python | `src/`, `tests/` | Reproducible analysis and machine-learning pipeline |
+| Pandas | `src/data_prep.py`, `src/explore_data.py`, `src/final_evaluation.py` | Dataset loading, transformation, EDA, metrics and result tables |
+| NumPy | `src/test_uncertainty.py`, `src/evaluate_thresholds.py`, `src/model_interpretation.py` | Array operations, threshold grids, bootstrap resampling and coefficient calculations |
+| Data validation | `src/inspect_data.py`, `src/validate_columns.py`, `tests/test_data_pipeline.py` | Dataset schema, expected dimensions, target and column checks |
+| EDA | `src/explore_data.py`, `src/explore_relationships.py`, `reports/eda_summary.txt`, `reports/figures/` | Attrition distributions, segment rates, numerical and categorical relationships |
+| Data visualization | `src/explore_data.py`, `src/explore_relationships.py`, `src/model_interpretation.py`, `reports/figures/` | Matplotlib and Seaborn charts, heatmaps, PR curve and coefficient plot |
+| Data preprocessing | `src/preprocessing.py`, `tests/test_data_pipeline.py` | Median/mode imputation, scaling and one-hot encoding in a training-fitted pipeline |
+| Scikit-learn | `src/preprocessing.py`, `src/model_zoo.py`, `src/train_models.py` | Pipelines, estimators, preprocessing, cross-validation and metrics |
+| Logistic Regression | `src/model_zoo.py`, `src/train_models.py`, `src/final_evaluation.py` | Class-weighted classifier used as the selected model |
+| Random Forest | `src/model_zoo.py`, `src/train_models.py`, `reports/model_comparison.csv` | Fixed-configuration model comparison |
+| Hist Gradient Boosting | `src/model_zoo.py`, `src/train_models.py`, `reports/model_comparison.csv` | Fixed-configuration model comparison |
+| Baseline comparison | `src/rule_baseline.py`, `src/model_zoo.py`, `reports/rule_baseline_comparison.csv` | Dummy and illustrative rule-based baselines |
+| Stratified train/test split | `src/data_prep.py`, `tests/test_data_pipeline.py` | Reproducible 80/20 split with stratification and no index overlap |
+| Cross-validation | `src/train_models.py`, `src/compare_models.py` | Stratified 5-fold CV; repeated 5-fold CV with 3 repeats for model comparison |
+| Model evaluation | `src/final_evaluation.py`, `reports/final_test_metrics.csv` | Precision, recall, F1, Average Precision, ROC-AUC and confusion matrix |
+| Threshold analysis | `src/evaluate_thresholds.py`, `docs/threshold_evaluation.md`, `reports/threshold_evaluation.csv` | Training-only out-of-fold threshold sweep and precision/recall trade-off |
+| Model interpretation | `src/model_interpretation.py`, `docs/model_interpretation.md`, `reports/model_interpretation.csv` | Logistic Regression coefficients, exponentiated coefficients (odds ratios) and coefficient visualization |
+| Calibration diagnostics | `src/calibration.py`, `reports/calibration_metrics.csv`, `reports/figures/calibration_curve.png` | Brier score and calibration curve; probabilities are explicitly not claimed as calibrated |
+| Bootstrap uncertainty | `src/test_uncertainty.py`, `src/subgroup_evaluation.py`, `reports/test_uncertainty.csv` | Bootstrap resampling and percentile confidence intervals |
+| Subgroup analysis | `src/subgroup_evaluation.py`, `reports/subgroup_evaluation.csv` | Evaluation across demographic subgroups with uncertainty intervals |
+| Responsible ML / sensitive-attribute analysis | `src/sensitive_attribute_ablation.py`, `reports/sensitive_attribute_ablation.csv`, `reports/sensitive_attribute_ablation_subgroups.csv` | Controlled ablation excluding Age, Gender and MaritalStatus, plus subgroup diagnostics |
+| Automated testing | `tests/test_data_pipeline.py`, `tests/test_behavior.py`, `.github/workflows/ci.yml` | Regression tests and CI execution |
+| Reproducibility | `src/run_all.py`, `requirements-lock.txt`, `docs/` | Repeatable pipeline entry point, pinned environment and methodology documentation |
+| Reporting / Excel | `reports/*.csv`, `dashboard/Employee_Attrition_Recruiter_Dashboard.xlsx`, `docs/results_workbook.md` | CSV analytical outputs and a static Excel results workbook |
+
+### Validation commands
+
+```bash
+pip install -r requirements-lock.txt
+pytest -q
+python src/run_all.py
+```
+
+Use the individual stage scripts documented in the README to regenerate a specific report or figure. The committed `reports/` files are outputs from documented analysis runs; rerun the pipeline to validate them against the current checkout.
+
+### Important boundaries — do not overstate these skills
+
+- **Hyperparameter tuning:** conventional search-based tuning (GridSearchCV, RandomizedSearchCV or Optuna) is not implemented. The models are compared using fixed configurations. Do not claim hyperparameter optimization.
+- **Threshold optimization:** threshold candidates are evaluated using training-set out-of-fold predictions. The final held-out test threshold remains fixed at 0.50; do not call the test threshold optimized.
+- **SMOTE:** the package and optional pipeline path exist, but SMOTE is disabled in the final analysis and was not separately benchmarked. Do not claim it as a final-model technique.
+- **Model interpretation:** the implemented interpretation is Logistic Regression coefficient and odds-ratio analysis. It is not SHAP, LIME, permutation importance or causal inference.
+- **Business intelligence:** the Excel workbook is documented as a static results workbook, not an interactive Power BI/Tableau dashboard.
+- **Dataset:** the IBM HR dataset is a fictional benchmark. Results are descriptive/model-evaluation evidence, not validated evidence about a real employer or a production HR decision system.
+- **Imbalanced-learn:** listed in the environment and optional preprocessing path; it is not active in the final model workflow.
+
+---
+
+
 ## Reproducibility
 
 Python 3.10 is supported. Install the pinned environment:
